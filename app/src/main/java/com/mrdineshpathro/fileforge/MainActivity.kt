@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.mrdineshpathro.fileforge.core.datastore.PreferencesRepository
 import com.mrdineshpathro.fileforge.ui.navigation.FileForgeRoot
+import com.mrdineshpathro.fileforge.ui.navigation.Routes
 import com.mrdineshpathro.fileforge.ui.theme.FileForgeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -41,9 +42,9 @@ class MainActivity : ComponentActivity() {
                 ) {
                     FileForgeRoot(
                         startDestination = if (prefs.onboardingDone) {
-                            FileForgeRoot.ROUTE_DASHBOARD
+                            Routes.DASHBOARD
                         } else {
-                            FileForgeRoot.ROUTE_ONBOARDING
+                            Routes.ONBOARDING
                         },
                         openUpdateOnStart = openUpdate
                     )
