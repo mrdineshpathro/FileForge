@@ -6,6 +6,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions are sem
 ## [1.1.0] — Phase 2 (in development)
 
 ### Added
+- Advanced search: filter panel with file-type chips, size range, modified-date
+  presets and extension matching; saved searches (name, query and filters,
+  persisted in Room) with apply/delete; per-folder search exclusions stored in
+  preferences and honoured by the search engine.
+
+- Built-in file viewers: image viewer with pinch-zoom and double-tap zoom,
+  text editor with syntax highlighting, undo-free save with binary/too-large
+  guards, video and audio player (Media3/ExoPlayer) and a paged PDF viewer
+  (Android PdfRenderer). Files with no built-in viewer still open in the
+  system app; "Open with" always forces the system app.
+
 - Multiple explorer tabs: open, switch and close tabs from the tab strip or the
   overflow menu; each tab keeps its own folder, back and forward history.
 

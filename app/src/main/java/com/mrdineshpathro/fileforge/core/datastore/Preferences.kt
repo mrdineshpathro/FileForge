@@ -24,6 +24,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -44,6 +47,7 @@ data class AppPrefs(
     val trashRetentionDays: Int = 30,
     val screenshotProtection: Boolean = false,
     val startupFolder: String = "",
+    val excludedDirs: List<String> = emptyList(),
     val updateAutoCheck: Boolean = true,
     val updateIntervalHours: Int = 24,
     val updateAutoDownload: Boolean = false,
@@ -61,6 +65,8 @@ data class AppPrefs(
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "fileforge_settings")
 
+private val prefsJson = Json { ignoreUnknownKeys = true }
+
 private object Keys {
     val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
     val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -77,6 +83,7 @@ private object Keys {
     val TRASH_RETENTION = intPreferencesKey("trash_retention_days")
     val SCREENSHOT_PROTECTION = booleanPreferencesKey("screenshot_protection")
     val STARTUP_FOLDER = stringPreferencesKey("startup_folder")
+    val EXCLUDED_DIRS = stringPreferencesKey("excluded_dirs")
     val UP_AUTO_CHECK = booleanPreferencesKey("up_auto_check")
     val UP_INTERVAL = intPreferencesKey("up_interval_hours")
     val UP_AUTO_DOWNLOAD = booleanPreferencesKey("up_auto_download")
@@ -111,6 +118,9 @@ private fun Preferences.toAppPrefs(): AppPrefs = AppPrefs(
     trashRetentionDays = this[Keys.TRASH_RETENTION] ?: 30,
     screenshotProtection = this[Keys.SCREENSHOT_PROTECTION] ?: false,
     startupFolder = this[Keys.STARTUP_FOLDER] ?: "",
+    excludedDirs = runCatching {
+        prefsJson.decodeFromString<List<String>>(this[Keys.EXCLUDED_DIRS] ?: "[]")
+    }.getOrDefault(emptyList()),
     updateAutoCheck = this[Keys.UP_AUTO_CHECK] ?: true,
     updateIntervalHours = this[Keys.UP_INTERVAL] ?: 24,
     updateAutoDownload = this[Keys.UP_AUTO_DOWNLOAD] ?: false,
@@ -168,6 +178,8 @@ class PreferencesRepository @Inject constructor(
     suspend fun setTrashRetentionDays(days: Int) = edit(Keys.TRASH_RETENTION, days)
     suspend fun setScreenshotProtection(enabled: Boolean) = edit(Keys.SCREENSHOT_PROTECTION, enabled)
     suspend fun setStartupFolder(path: String) = edit(Keys.STARTUP_FOLDER, path)
+    suspend fun setExcludedDirs(dirs: List<String>) =
+        edit(Keys.EXCLUDED_DIRS, prefsJson.encodeToString(dirs))
     suspend fun setUpdateAutoCheck(enabled: Boolean) = edit(Keys.UP_AUTO_CHECK, enabled)
     suspend fun setIntervalHours(hours: Int) = edit(Keys.UP_INTERVAL, hours)
     suspend fun setAutoDownload(enabled: Boolean) = edit(Keys.UP_AUTO_DOWNLOAD, enabled)

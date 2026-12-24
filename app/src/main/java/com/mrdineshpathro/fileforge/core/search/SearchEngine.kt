@@ -7,7 +7,9 @@ import com.mrdineshpathro.fileforge.core.filesystem.MimeTypes
 import com.mrdineshpathro.fileforge.core.filesystem.TrashManager
 import java.io.File
 import java.io.IOException
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SearchFilters(
     val query: String = "",
     val useRegex: Boolean = false,
