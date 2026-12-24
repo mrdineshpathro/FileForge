@@ -861,13 +861,13 @@ private fun ItemMenu(
 private fun Breadcrumbs(crumbs: List<Pair<String, String>>, onNavigate: (String) -> Unit) {
     if (crumbs.isEmpty()) return
     val scrollState = androidx.compose.foundation.rememberScrollState()
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(scrollState)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(scrollState)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         crumbs.forEachIndexed { index, (label, path) ->
             TextButton(onClick = { onNavigate(path) }, contentPadding = PaddingValues(horizontal = 6.dp)) {
                 Text(
