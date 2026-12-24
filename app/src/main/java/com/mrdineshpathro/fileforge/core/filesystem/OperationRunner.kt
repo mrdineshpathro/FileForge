@@ -346,7 +346,7 @@ class OperationRunner @Inject constructor(
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
-                        onBytes(target.absolutePath, read)
+                        onBytes(target.absolutePath, read.toLong())
                     }
                     output.flush()
                 }

@@ -19,7 +19,7 @@ object FileTree {
     }
 
     /** Copies a file tree. Returns number of files copied. */
-    fun copy(
+    suspend fun copy(
         source: File,
         dest: File,
         onFile: suspend (src: File, dst: File) -> Unit = { _, _ -> }
