@@ -41,13 +41,14 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle-test.log || {
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.log > /tmp/gradle-plain.log
             echo "::group::Failure context"
-            grep -n -A12 "What went wrong" /tmp/gradle-test.log | head -40
-            grep -E "^e: |error: " /tmp/gradle-test.log | head -40
+            grep -n -A15 "What went wrong" /tmp/gradle-plain.log | head -40
+            grep -nE "\.kt:[0-9]+|error:|exception:|Exception|Caused by" /tmp/gradle-plain.log | head -60
             echo "::endgroup::"
-            grep -A12 "What went wrong" /tmp/gradle-test.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |error: " /tmp/gradle-test.log | head -30 | sed 's/^/::error::/'
-            echo "::error::Full failure tail: $(tail -n 40 /tmp/gradle-test.log | tr '\n' ' ' | cut -c1-3000)"
+            grep -A15 "What went wrong" /tmp/gradle-plain.log | head -35 | sed 's/^/::error::/'
+            grep -E "\.kt:[0-9]+|error:|exception:|Internal compiler|Caused by" /tmp/gradle-plain.log | head -40 | sed 's/^/::error::/'
+            echo "::error::Failure tail: $(tail -n 60 /tmp/gradle-plain.log | tr '\n' '|' | cut -c1-3500)"
             exit 1
           }
 
