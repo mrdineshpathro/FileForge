@@ -303,7 +303,7 @@ class UpdateRepository @Inject constructor(
 
     private suspend fun performDownload(asset: UpdateAsset, versionName: String, versionCode: Long) {
         withContext(io) {
-            val dir = File(context.getExternalFilesDir("updates") ?: File(context.filesDir, "updates"))
+            val dir = context.getExternalFilesDir("updates") ?: File(context.filesDir, "updates")
             dir.mkdirs()
             val target = File(dir, asset.name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
             val resumeFrom = if (target.exists()) target.length() else 0L
