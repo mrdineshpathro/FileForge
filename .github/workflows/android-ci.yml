@@ -40,6 +40,7 @@ jobs:
       - name: Run unit tests (github flavor)
         run: |
           set -o pipefail
+          ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle.log || \
           ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle.log || {
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle.log > /tmp/plain.log
             {
