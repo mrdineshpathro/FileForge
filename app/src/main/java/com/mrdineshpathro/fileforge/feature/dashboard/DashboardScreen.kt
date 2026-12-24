@@ -555,8 +555,8 @@ private fun PermissionBanner() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
+            val context = androidx.compose.ui.platform.LocalContext.current
             OutlinedButton(onClick = {
-                val context = androidx.compose.ui.platform.LocalContext.current
                 runCatching {
                     context.startActivity(
                         com.mrdineshpathro.fileforge.core.updater.InstallIntents

@@ -79,7 +79,7 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch { trashDao.observeTotalSize().collect { s -> _state.value = _state.value.copy(trashBytes = s) } }
         viewModelScope.launch { updateRepository.checkState.collect { handleCheckState(it) } }
         viewModelScope.launch { triggerStartupCheckIfNeeded() }
-        loadCachedScan()
+        viewModelScope.launch { loadCachedScan() }
     }
 
     private fun refreshVolumes() {
