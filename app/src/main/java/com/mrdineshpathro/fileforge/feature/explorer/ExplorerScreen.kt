@@ -84,7 +84,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.mrdineshpathro.fileforge.core.common.SortConfig
+import com.mrdineshpathro.fileforge.core.filesystem.SortConfig
 import com.mrdineshpathro.fileforge.core.common.SortKey
 import com.mrdineshpathro.fileforge.core.filesystem.FileSizeFormatter
 import com.mrdineshpathro.fileforge.core.filesystem.FsEntry
@@ -550,12 +550,12 @@ private fun SelectionTopBar(
 private fun iconFor(entry: FsEntry): ImageVector = when {
     entry.isDirectory -> Icons.Filled.Folder
     else -> when (com.mrdineshpathro.fileforge.core.filesystem.MimeTypes.categoryOf(entry.name, false)) {
-        com.mrdineshpathro.fileforge.core.common.FileCategory.IMAGE -> Icons.Filled.Image
-        com.mrdineshpathro.fileforge.core.common.FileCategory.VIDEO -> Icons.Filled.Movie
-        com.mrdineshpathro.fileforge.core.common.FileCategory.AUDIO -> Icons.Filled.AudioFile
-        com.mrdineshpathro.fileforge.core.common.FileCategory.APK -> Icons.Filled.Android
-        com.mrdineshpathro.fileforge.core.common.FileCategory.ARCHIVE -> Icons.Filled.Archive
-        com.mrdineshpathro.fileforge.core.common.FileCategory.DOCUMENT -> Icons.Filled.Description
+        com.mrdineshpathro.fileforge.core.filesystem.FileCategory.IMAGE -> Icons.Filled.Image
+        com.mrdineshpathro.fileforge.core.filesystem.FileCategory.VIDEO -> Icons.Filled.Movie
+        com.mrdineshpathro.fileforge.core.filesystem.FileCategory.AUDIO -> Icons.Filled.AudioFile
+        com.mrdineshpathro.fileforge.core.filesystem.FileCategory.APK -> Icons.Filled.Android
+        com.mrdineshpathro.fileforge.core.filesystem.FileCategory.ARCHIVE -> Icons.Filled.Archive
+        com.mrdineshpathro.fileforge.core.filesystem.FileCategory.DOCUMENT -> Icons.Filled.Description
         else -> Icons.Filled.Description
     }
 }

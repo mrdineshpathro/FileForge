@@ -64,7 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.mrdineshpathro.fileforge.core.common.FileCategory
+import com.mrdineshpathro.fileforge.core.filesystem.FileCategory
 import com.mrdineshpathro.fileforge.core.filesystem.FileSizeFormatter
 import com.mrdineshpathro.fileforge.core.filesystem.VolumeInfo
 import com.mrdineshpathro.fileforge.ui.components.EmptyState

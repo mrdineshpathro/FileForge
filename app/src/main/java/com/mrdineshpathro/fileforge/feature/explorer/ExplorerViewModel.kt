@@ -6,7 +6,7 @@ import com.mrdineshpathro.fileforge.core.common.ConflictPolicy
 import com.mrdineshpathro.fileforge.core.common.FfException
 import com.mrdineshpathro.fileforge.core.common.IoDispatcher
 import com.mrdineshpathro.fileforge.core.common.Names
-import com.mrdineshpathro.fileforge.core.common.SortConfig
+import com.mrdineshpathro.fileforge.core.filesystem.SortConfig
 import com.mrdineshpathro.fileforge.core.common.toUserMessage
 import com.mrdineshpathro.fileforge.core.datastore.PreferencesRepository
 import com.mrdineshpathro.fileforge.core.database.FavoriteFile

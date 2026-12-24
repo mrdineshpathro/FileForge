@@ -2,7 +2,7 @@ package com.mrdineshpathro.fileforge.feature.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mrdineshpathro.fileforge.core.common.FileCategory
+import com.mrdineshpathro.fileforge.core.filesystem.FileCategory
 import com.mrdineshpathro.fileforge.core.common.IoDispatcher
 import com.mrdineshpathro.fileforge.core.datastore.PreferencesRepository
 import com.mrdineshpathro.fileforge.core.database.FavoritesDao

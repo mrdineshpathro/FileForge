@@ -1,5 +1,6 @@
 package com.mrdineshpathro.fileforge.core.updater
 
+import kotlinx.serialization.decodeFromString
 import java.security.KeyFactory
 import java.security.PublicKey
 import java.security.Signature

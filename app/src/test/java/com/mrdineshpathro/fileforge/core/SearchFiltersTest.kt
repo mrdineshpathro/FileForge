@@ -1,6 +1,6 @@
 package com.mrdineshpathro.fileforge.core
 
-import com.mrdineshpathro.fileforge.core.common.FileCategory
+import com.mrdineshpathro.fileforge.core.filesystem.FileCategory
 import com.mrdineshpathro.fileforge.core.filesystem.FsEntry
 import com.mrdineshpathro.fileforge.core.search.SearchFilters
 import org.junit.Assert.assertFalse

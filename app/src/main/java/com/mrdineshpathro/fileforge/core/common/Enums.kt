@@ -1,18 +1,27 @@
 package com.mrdineshpathro.fileforge.core.common
 
+import kotlinx.serialization.Serializable
+
 /** Shared enums used across preferences, UI and file operations. */
+@Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED, DYNAMIC }
 
+@Serializable
 enum class AccentColor { GREEN, BLUE, PURPLE, ORANGE, TEAL, RED }
 
+@Serializable
 enum class SortKey { NAME, SIZE, EXTENSION, MODIFIED }
 
+@Serializable
 enum class ViewMode { LIST, GRID, DETAILED }
 
+@Serializable
 enum class ThumbSize { SMALL, MEDIUM, LARGE }
 
+@Serializable
 enum class ConflictPolicy { ASK, REPLACE, SKIP, KEEP_BOTH }
 
+@Serializable
 enum class UpdateChannel { STABLE, BETA }
 
 /** Safety check for user-supplied file/folder names. */
