@@ -53,7 +53,7 @@ object SyntaxHighlight {
             "unique", "index", "default", "distinct", "union", "all", "exists", "case",
             "when", "then", "end"
         )
-    }
+    )
 
     private enum class Lang { C_LIKE, PYTHON, SHELL, SQL, MARKUP, MARKDOWN, OTHER }
 
