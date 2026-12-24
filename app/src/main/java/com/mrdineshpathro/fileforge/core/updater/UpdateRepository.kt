@@ -130,7 +130,7 @@ class UpdateRepository @Inject constructor(
         }
 
         _checkState.value = CheckUiState(CheckPhase.CHECKING)
-        val outcome = performCheck(current.updateChannel, current.updateEtag, manual)
+        val outcome = performCheck(current.updateChannel.name, current.updateEtag, manual)
         recordCheck(outcome)
         _checkState.value = when (outcome) {
             is UpdateCheckOutcome.Available -> CheckUiState(CheckPhase.AVAILABLE, outcome, System.currentTimeMillis())
@@ -285,7 +285,7 @@ class UpdateRepository @Inject constructor(
 
     fun startDownload(asset: UpdateAsset, versionName: String, versionCode: Long) {
         if (downloadJob?.isActive == true) return
-        if (!client.isTrustedDownloadUrl(asset.downloadUrl)) {
+        if (!GitHubUpdateClient.isTrustedDownloadUrl(asset.downloadUrl)) {
             _downloadState.value = DownloadUiState.Failed("Refusing untrusted download URL")
             return
         }
