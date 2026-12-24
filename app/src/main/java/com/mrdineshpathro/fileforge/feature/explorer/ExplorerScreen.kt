@@ -69,6 +69,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -150,6 +153,7 @@ fun ExplorerScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
+            Column {
             if (state.selectionMode) {
                 SelectionTopBar(
                     count = state.selection.size,
@@ -175,8 +179,19 @@ fun ExplorerScreen(
                     onNewFolder = viewModel::showNewFolder,
                     onNewFile = viewModel::showNewFile,
                     onToggleHidden = viewModel::toggleShowHidden,
-                    showHidden = state.showHidden
+                    showHidden = state.showHidden,
+                    onNewTab = viewModel::addTab
                 )
+            }
+            if (state.tabs.size > 1 && !state.selectionMode) {
+                TabStrip(
+                    tabs = state.tabs,
+                    active = state.activeTab,
+                    onSelect = viewModel::switchTab,
+                    onClose = viewModel::closeTab,
+                    onAdd = viewModel::addTab
+                )
+            }
             }
         },
         bottomBar = {
@@ -476,7 +491,8 @@ private fun ExplorerTopBar(
     onNewFolder: () -> Unit,
     onNewFile: () -> Unit,
     onToggleHidden: () -> Unit,
-    showHidden: Boolean
+    showHidden: Boolean,
+    onNewTab: () -> Unit
 ) {
     TopAppBar(
         title = {
@@ -505,6 +521,7 @@ private fun ExplorerTopBar(
                 Icon(Icons.Filled.MoreVert, contentDescription = "More")
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("New tab") }, onClick = { menu = false; onNewTab() })
                 DropdownMenuItem(text = { Text("New folder") }, onClick = { menu = false; onNewFolder() })
                 DropdownMenuItem(text = { Text("New file") }, onClick = { menu = false; onNewFile() })
                 DropdownMenuItem(
@@ -514,6 +531,57 @@ private fun ExplorerTopBar(
             }
         }
     )
+}
+
+@Composable
+private fun TabStrip(
+    tabs: List<TabSnapshot>,
+    active: Int,
+    onSelect: (Int) -> Unit,
+    onClose: (Int) -> Unit,
+    onAdd: () -> Unit
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        tabs.forEachIndexed { index, tab ->
+            val selected = index == active
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = { onSelect(index) },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            File(tab.path).name.ifBlank { "/" },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                    IconButton(onClick = { onClose(index) }, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = "Close tab",
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+            }
+        }
+        IconButton(onClick = onAdd) {
+            Icon(Icons.Filled.Add, contentDescription = "New tab")
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

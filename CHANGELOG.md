@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions are sem
 ## [1.1.0] — Phase 2 (in development)
 
 ### Added
+- Multiple explorer tabs: open, switch and close tabs from the tab strip or the
+  overflow menu; each tab keeps its own folder, back and forward history.
+
 - Batch rename for multi-selection: prefix, suffix, find & replace (literal or
   regular expression) and sequential numbering, with live preview, duplicate /
   collision validation and per-file failure reporting.

@@ -60,8 +60,16 @@ sealed interface ExplorerDialog {
     ) : ExplorerDialog
 }
 
+data class TabSnapshot(
+    val path: String = "",
+    val history: List<String> = emptyList(),
+    val forward: List<String> = emptyList()
+)
+
 data class ExplorerUiState(
-    val currentPath: String = "",
+    val tabs: List<TabSnapshot> = listOf(TabSnapshot()),
+    val activeTab: Int = 0,
+    val currentPath: String = "", 
     val entries: List<FsEntry> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
@@ -81,7 +89,14 @@ data class ExplorerUiState(
     val dialog: ExplorerDialog? = null,
     val opProgress: OpProgress? = null,
     val folderSizeLoading: String? = null
-)
+) {
+    /** Copies the active tab's navigation state into the tab list. */
+    fun withSnapshot(): ExplorerUiState = copy(
+        tabs = tabs.mapIndexed { i, tab ->
+            if (i == activeTab) TabSnapshot(currentPath, history, forward) else tab
+        }
+    )
+}
 
 @HiltViewModel
 class ExplorerViewModel @Inject constructor(
@@ -160,7 +175,7 @@ class ExplorerViewModel @Inject constructor(
                 selectionMode = false,
                 destPickMode = current.destPickMode,
                 error = null
-            )
+            ).withSnapshot()
         }
         loadEntries()
     }
@@ -176,7 +191,7 @@ class ExplorerViewModel @Inject constructor(
                 forward = it.forward + it.currentPath,
                 selection = emptySet(),
                 selectionMode = false
-            )
+            ).withSnapshot()
         }
         loadEntries()
         return true
@@ -193,7 +208,7 @@ class ExplorerViewModel @Inject constructor(
                 forward = it.forward.dropLast(1),
                 selection = emptySet(),
                 selectionMode = false
-            )
+            ).withSnapshot()
         }
         loadEntries()
     }
@@ -202,6 +217,65 @@ class ExplorerViewModel @Inject constructor(
         val parent = File(_state.value.currentPath).parent ?: return
         if (parent == _state.value.currentPath) return
         navigate(parent)
+    }
+
+    // ------------------------------------------------------------------- tabs
+
+    fun addTab() {
+        _state.update { s ->
+            val snapped = s.withSnapshot()
+            val tabs = snapped.tabs + TabSnapshot(path = snapped.currentPath)
+            snapped.copy(
+                tabs = tabs,
+                activeTab = tabs.lastIndex,
+                selection = emptySet(),
+                selectionMode = false,
+                error = null
+            )
+        }
+        loadEntries()
+    }
+
+    fun switchTab(index: Int) {
+        _state.update { s ->
+            if (index == s.activeTab || index !in s.tabs.indices) return@update s
+            val tab = s.tabs[index]
+            s.withSnapshot().copy(
+                activeTab = index,
+                currentPath = tab.path,
+                history = tab.history,
+                forward = tab.forward,
+                selection = emptySet(),
+                selectionMode = false,
+                error = null
+            )
+        }
+        loadEntries()
+    }
+
+    fun closeTab(index: Int) {
+        _state.update { s ->
+            if (s.tabs.size <= 1 || index !in s.tabs.indices) return@update s
+            val snapped = s.withSnapshot()
+            val remaining = snapped.tabs.filterIndexed { i, _ -> i != index }
+            val newActive = when {
+                index < snapped.activeTab -> snapped.activeTab - 1
+                index > snapped.activeTab -> snapped.activeTab
+                else -> minOf(snapped.activeTab, remaining.lastIndex)
+            }
+            val tab = remaining[newActive]
+            snapped.copy(
+                tabs = remaining,
+                activeTab = newActive,
+                currentPath = tab.path,
+                history = tab.history,
+                forward = tab.forward,
+                selection = emptySet(),
+                selectionMode = false,
+                error = null
+            )
+        }
+        loadEntries()
     }
 
     fun breadcrumbs(): List<Pair<String, String>> {
