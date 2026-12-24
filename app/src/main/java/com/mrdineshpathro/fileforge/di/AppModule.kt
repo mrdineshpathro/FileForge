@@ -21,6 +21,16 @@ object AppModule {
 
     @Provides
     @Singleton
+    @javax.inject.Named("githubApiBase")
+    fun githubApiBase(): String = "https://api.github.com"
+
+    @Provides
+    @Singleton
+    @javax.inject.Named("githubRepo")
+    fun githubRepo(): String = "mrdineshpathro/FileForge"
+
+    @Provides
+    @Singleton
     fun provideJson(): Json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true

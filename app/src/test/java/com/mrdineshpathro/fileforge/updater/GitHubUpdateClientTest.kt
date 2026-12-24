@@ -26,7 +26,9 @@ class GitHubUpdateClientTest {
         client = GitHubUpdateClient(
             http = OkHttpClient(),
             json = Json { ignoreUnknownKeys = true },
-            io = Dispatchers.IO
+            io = Dispatchers.IO,
+            apiBaseUrl = server.url("/").toString().trimEnd('/'),
+            repo = "mrdineshpathro/FileForge"
         )
     }
 
@@ -63,7 +65,7 @@ class GitHubUpdateClientTest {
         result as GitHubUpdateClient.ReleaseFetch.Found
         assertEquals("v1.1.0", result.release.tag_name)
         assertEquals(1, result.release.assets.size)
-        val url = server.takeRequest().requestUrl
+        val url = server.takeRequest(10, java.util.concurrent.TimeUnit.SECONDS)!!.requestUrl
         assertTrue(url!!.encodedPath.endsWith("/releases/latest"))
     }
 
@@ -99,7 +101,7 @@ class GitHubUpdateClientTest {
     fun etagSendsIfNoneMatch(): Unit = runBlocking {
         stubLatest("ETag" to "\"abc\"", body = "{}")
         client.fetchLatestRelease("stable", etag = "\"abc\"")
-        val request = server.takeRequest()
+        val request = server.takeRequest(10, java.util.concurrent.TimeUnit.SECONDS)!!
         assertEquals("\"abc\"", request.getHeader("If-None-Match"))
         assertTrue(request.getHeader("User-Agent")!!.startsWith("FileForge"))
     }
@@ -108,7 +110,7 @@ class GitHubUpdateClientTest {
     fun betaChannelUsesListEndpoint(): Unit = runBlocking {
         stubLatest(body = "[]")
         client.fetchLatestRelease("beta", etag = null)
-        val url = server.takeRequest().requestUrl
+        val url = server.takeRequest(10, java.util.concurrent.TimeUnit.SECONDS)!!.requestUrl
         assertTrue(url!!.encodedPath.endsWith("/releases"))
     }
 

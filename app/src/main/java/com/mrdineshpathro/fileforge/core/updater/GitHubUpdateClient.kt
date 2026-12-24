@@ -20,7 +20,9 @@ import javax.inject.Singleton
 class GitHubUpdateClient @Inject constructor(
     private val http: OkHttpClient,
     private val json: Json,
-    @IoDispatcher private val io: CoroutineDispatcher
+    @IoDispatcher private val io: CoroutineDispatcher,
+    @javax.inject.Named("githubApiBase") private val apiBaseUrl: String,
+    @javax.inject.Named("githubRepo") private val repo: String
 ) {
     sealed interface ReleaseFetch {
         data class Found(val release: GitHubRelease, val etag: String?) : ReleaseFetch
@@ -34,9 +36,9 @@ class GitHubUpdateClient @Inject constructor(
 
     suspend fun fetchLatestRelease(channel: String, etag: String?): ReleaseFetch = withContext(io) {
         val url = if (channel == "beta") {
-            "$API_BASE/repos/$REPO/releases?per_page=20"
+            "$apiBaseUrl/repos/$repo/releases?per_page=20"
         } else {
-            "$API_BASE/repos/$REPO/releases/latest"
+            "$apiBaseUrl/repos/$repo/releases/latest"
         }
         val request = Request.Builder()
             .url(url)
