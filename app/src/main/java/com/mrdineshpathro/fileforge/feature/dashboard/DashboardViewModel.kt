@@ -1,5 +1,6 @@
 package com.mrdineshpathro.fileforge.feature.dashboard
 
+import com.mrdineshpathro.fileforge.BuildConfig
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mrdineshpathro.fileforge.core.filesystem.FileCategory
@@ -87,7 +88,11 @@ class DashboardViewModel @Inject constructor(
             val volumes = storageVolumes.volumes()
             _state.value = _state.value.copy(
                 volumes = volumes,
-                hasFileAccess = storageVolumes.hasAllFilesAccess()
+                hasFileAccess = if (BuildConfig.FLAVOR == "play") {
+                    storageVolumes.hasMediaReadAccess()
+                } else {
+                    storageVolumes.hasAllFilesAccess()
+                }
             )
         }
     }

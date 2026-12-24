@@ -102,6 +102,23 @@ class StorageVolumes @Inject constructor(
     fun hasAllFilesAccess(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
 
+    /** Play flavor: granular media-read permission state (runtime granted). */
+    fun hasMediaReadAccess(): Boolean {
+        val perms = if (Build.VERSION.SDK_INT >= 33) {
+            arrayOf(
+                "android.permission.READ_MEDIA_IMAGES",
+                "android.permission.READ_MEDIA_VIDEO",
+                "android.permission.READ_MEDIA_AUDIO"
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            arrayOf("android.permission.READ_EXTERNAL_STORAGE")
+        }
+        return perms.all {
+            context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun volumeDirectory(volume: StorageVolume): File? = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

@@ -1,5 +1,6 @@
 package com.mrdineshpathro.fileforge.feature.dashboard
 
+import com.mrdineshpathro.fileforge.BuildConfig
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -122,7 +123,12 @@ fun DashboardScreen(
             }
 
             if (!state.hasFileAccess) {
-                item { PermissionBanner() }
+                item {
+                    PermissionBanner(
+                        isPlay = BuildConfig.FLAVOR == "play",
+                        onPermissionResult = { viewModel.refresh() }
+                    )
+                }
             }
 
             // ---- Storage overview
@@ -526,7 +532,7 @@ private fun ToolRow(
 }
 
 @Composable
-private fun PermissionBanner() {
+private fun PermissionBanner(isPlay: Boolean, onPermissionResult: () -> Unit) {
     Card(
         Modifier
             .fillMaxWidth()
@@ -543,28 +549,55 @@ private fun PermissionBanner() {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "All files access not granted",
+                    if (isPlay) "Media access not granted" else "All files access not granted",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
             Text(
-                "FileForge cannot browse or manage your storage without this permission. " +
-                    "Grant it in Android settings to enable the file explorer. " +
-                    "Other features keep working.",
+                if (isPlay) {
+                    "Allow FileForge to read your photos, videos and music so the " +
+                        "explorer, search and viewers can show them."
+                } else {
+                    "FileForge cannot browse or manage your storage without this permission. " +
+                        "Grant it in Android settings to enable the file explorer. " +
+                        "Other features keep working."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
-            val context = androidx.compose.ui.platform.LocalContext.current
-            OutlinedButton(onClick = {
-                runCatching {
-                    context.startActivity(
-                        com.mrdineshpathro.fileforge.core.updater.InstallIntents
-                            .allFilesAccessSettings(context)
-                    )
+            if (isPlay) {
+                val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+                    contract = androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+                ) { onPermissionResult() }
+                OutlinedButton(onClick = {
+                    val sdk = android.os.Build.VERSION.SDK_INT
+                    val perms = if (sdk >= 33) {
+                        arrayOf(
+                            "android.permission.READ_MEDIA_IMAGES",
+                            "android.permission.READ_MEDIA_VIDEO",
+                            "android.permission.READ_MEDIA_AUDIO"
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        arrayOf("android.permission.READ_EXTERNAL_STORAGE")
+                    }
+                    launcher.launch(perms)
+                }) {
+                    Text("Allow")
                 }
-            }) {
-                Text("Open settings")
+            } else {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                OutlinedButton(onClick = {
+                    runCatching {
+                        context.startActivity(
+                            com.mrdineshpathro.fileforge.core.updater.InstallIntents
+                                .allFilesAccessSettings(context)
+                        )
+                    }
+                }) {
+                    Text("Open settings")
+                }
             }
         }
     }
