@@ -92,7 +92,7 @@ private object Keys {
     val LAST_SCAN_AT = longPreferencesKey("last_category_scan_at")
 }
 
-private fun <T : Enum<T>> enumOr(default: T, raw: String?): T =
+private inline fun <reified T : Enum<T>> enumOr(default: T, raw: String?): T =
     raw?.let { r -> enumValues<T>().firstOrNull { it.name == r } } ?: default
 
 private fun Preferences.toAppPrefs(): AppPrefs = AppPrefs(
@@ -161,7 +161,7 @@ class PreferencesRepository @Inject constructor(
     suspend fun setSortDescending(desc: Boolean) = edit(Keys.SORT_DESC, desc)
     suspend fun setFoldersFirst(first: Boolean) = edit(Keys.FOLDERS_FIRST, first)
     suspend fun setDefaultView(view: ViewMode) = edit(Keys.DEFAULT_VIEW, view.name)
-    suspend fun setThumbSize(size: ThumbSizeCompat) = edit(Keys.THUMB_SIZE, size.name)
+    suspend fun setThumbSize(size: ThumbSize) = edit(Keys.THUMB_SIZE, size.name)
     suspend fun setAnimations(enabled: Boolean) = edit(Keys.ANIMATIONS, enabled)
     suspend fun setConfirmDelete(confirm: Boolean) = edit(Keys.CONFIRM_DELETE, confirm)
     suspend fun setConflictPolicy(policy: ConflictPolicy) = edit(Keys.CONFLICT_POLICY, policy.name)
