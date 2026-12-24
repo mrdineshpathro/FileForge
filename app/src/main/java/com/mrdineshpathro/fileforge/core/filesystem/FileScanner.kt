@@ -1,6 +1,7 @@
 package com.mrdineshpathro.fileforge.core.filesystem
 
 import com.mrdineshpathro.fileforge.core.common.FfException
+import com.mrdineshpathro.fileforge.core.common.SortKey
 import java.io.File
 import java.io.IOException
 
