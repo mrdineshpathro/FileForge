@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions are sem
 ## [1.1.0] — Phase 2 (in development)
 
 ### Added
+- Play flavor storage access: `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO`/
+  `READ_MEDIA_AUDIO` (Android 13+) with `READ_EXTERNAL_STORAGE` fallback,
+  runtime-requested from the dashboard banner; the GitHub flavor keeps
+  All-files access.
+
 - Advanced search: filter panel with file-type chips, size range, modified-date
   presets and extension matching; saved searches (name, query and filters,
   persisted in Room) with apply/delete; per-folder search exclusions stored in

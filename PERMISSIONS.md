@@ -21,15 +21,18 @@ foreground-service types (no background service yet).
 
 | Difference | Reason |
 |---|---|
-| ❌ `MANAGE_EXTERNAL_STORAGE` | Play policy restricts it to qualifying use cases; the Play build will use the Storage Access Framework (Phase 2). |
+| ❌ `MANAGE_EXTERNAL_STORAGE` | Play policy restricts it to qualifying use cases; the Play build uses granular media permissions plus the Storage Access Framework (Phase 2). |
 | ❌ `REQUEST_INSTALL_PACKAGES` | Play-delivered updates use Google Play's own mechanism; self-update code paths are not active. |
+| ✅ `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` / `READ_MEDIA_AUDIO` (Android 13+) or `READ_EXTERNAL_STORAGE` (Android 8–12) | Read photos, videos and music so the explorer, search, dashboard categories and the built-in viewers can show them. | Requested together from the dashboard permission banner the first time storage features are used; denial is non-fatal. |
 | ✅ `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS` | Same update/notify features. |
 
-## Storage Access Framework (future)
+## Storage Access Framework (Phase 2, in progress)
 
-Phase 2 adds SAF browsing for the Play variant: folder grants via
-`ACTION_OPEN_DOCUMENT_TREE` — no broad storage permission at all. URI grants are
-per-folder, user-revocable and scoped exactly like Android intends.
+Folder grants via `ACTION_OPEN_DOCUMENT_TREE` are the next step for the Play
+variant: URI grants are per-folder, user-revocable and scoped exactly like
+Android intends. Until that lands, the Play build reads media through the
+granular permissions above; non-media files outside granted areas may be listed
+but not opened, and write operations remain limited.
 
 ## Runtime handling
 
