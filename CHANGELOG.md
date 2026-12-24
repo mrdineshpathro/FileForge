@@ -3,6 +3,13 @@
 All notable changes to FileForge are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions are semantic.
 
+## [1.1.0] — Phase 2 (in development)
+
+### Added
+- Batch rename for multi-selection: prefix, suffix, find & replace (literal or
+  regular expression) and sequential numbering, with live preview, duplicate /
+  collision validation and per-file failure reporting.
+
 ## [1.0.0] — Phase 1
 
 ### Added

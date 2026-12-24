@@ -6,6 +6,8 @@ import com.mrdineshpathro.fileforge.core.common.ConflictPolicy
 import com.mrdineshpathro.fileforge.core.common.FfException
 import com.mrdineshpathro.fileforge.core.common.IoDispatcher
 import com.mrdineshpathro.fileforge.core.common.Names
+import com.mrdineshpathro.fileforge.core.filesystem.BatchRenamer
+import com.mrdineshpathro.fileforge.core.filesystem.RenameSpec
 import com.mrdineshpathro.fileforge.core.filesystem.SortConfig
 import com.mrdineshpathro.fileforge.core.common.toUserMessage
 import com.mrdineshpathro.fileforge.core.datastore.PreferencesRepository
@@ -46,6 +48,7 @@ sealed interface ExplorerDialog {
     data object NewFolder : ExplorerDialog
     data object NewFile : ExplorerDialog
     data class DeleteConfirm(val entries: List<FsEntry>) : ExplorerDialog
+    data class BatchRename(val entries: List<FsEntry>) : ExplorerDialog
     data class Properties(val entry: FsEntry) : ExplorerDialog
     data object Sort : ExplorerDialog
     data class Conflict(val request: ConflictRequest) : ExplorerDialog
@@ -384,6 +387,54 @@ class ExplorerViewModel @Inject constructor(
                 onSubmit = { name -> if (name.isNotBlank() && name != entry.name) rename(entry, name) }
             )
         )
+    }
+
+    fun requestBatchRename(entries: List<FsEntry>) {
+        if (entries.isEmpty()) return
+        updateDialog(ExplorerDialog.BatchRename(entries))
+    }
+
+    fun applyBatchRename(entries: List<FsEntry>, spec: RenameSpec) {
+        viewModelScope.launch {
+            try {
+                val originals = entries.map { it.name }
+                val planned = BatchRenamer.plan(originals, spec)
+                val errors = BatchRenamer.validate(originals, planned)
+                if (errors.isNotEmpty()) {
+                    _events.send(ExplorerEvent.ShowMessage(errors.first()))
+                    return@launch
+                }
+                val dirNames = File(_state.value.currentPath).listFiles()
+                    ?.map { it.name }?.toSet() ?: emptySet()
+                val ownNames = originals.toSet()
+                val clash = planned.firstOrNull { it in dirNames && it !in ownNames }
+                if (clash != null) {
+                    _events.send(ExplorerEvent.ShowMessage("A file named \"$clash\" already exists"))
+                    return@launch
+                }
+                var ok = 0
+                var failed = 0
+                for ((entry, newName) in entries.zip(planned)) {
+                    if (entry.name == newName) continue
+                    try {
+                        operationRunner.rename(File(entry.path), newName)
+                        ok++
+                    } catch (t: Throwable) {
+                        failed++
+                    }
+                }
+                dismissDialog()
+                clearSelection()
+                loadEntries()
+                val message = buildString {
+                    append("Renamed $ok item(s)")
+                    if (failed > 0) append(" ($failed failed)")
+                }
+                _events.send(ExplorerEvent.ShowMessage(message))
+            } catch (t: Throwable) {
+                _events.send(ExplorerEvent.ShowMessage(t.toUserMessage()))
+            }
+        }
     }
 
     fun requestDelete(entries: List<FsEntry>) {

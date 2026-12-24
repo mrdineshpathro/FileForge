@@ -44,6 +44,12 @@ import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.RadioButton
+import com.mrdineshpathro.fileforge.core.filesystem.BatchRenamer
+import com.mrdineshpathro.fileforge.core.filesystem.RenameSpec
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -153,6 +159,7 @@ fun ExplorerScreen(
                     onShare = { viewModel.shareSelected() },
                     onCopy = { viewModel.beginClipboard(ClipboardMode.COPY) },
                     onCut = { viewModel.beginClipboard(ClipboardMode.CUT) },
+                    onRename = { viewModel.requestBatchRename(selectedEntries(state)) },
                     onDelete = { viewModel.requestDelete(selectedEntries(state)) }
                 )
             } else {
@@ -412,6 +419,12 @@ fun ExplorerScreen(
             onDismiss = viewModel::dismissDialog
         )
 
+        is ExplorerDialog.BatchRename -> BatchRenameDialog(
+            entries = dialog.entries,
+            onDismiss = viewModel::dismissDialog,
+            onApply = { spec -> viewModel.applyBatchRename(dialog.entries, spec) }
+        )
+
         is ExplorerDialog.Sort -> SortDialog(
             current = state.sort,
             onSelect = viewModel::setSort,
@@ -513,6 +526,7 @@ private fun SelectionTopBar(
     onShare: () -> Unit,
     onCopy: () -> Unit,
     onCut: () -> Unit,
+    onRename: () -> Unit,
     onDelete: () -> Unit
 ) {
     TopAppBar(
@@ -537,6 +551,9 @@ private fun SelectionTopBar(
             }
             IconButton(onClick = onCut) {
                 Icon(Icons.Filled.ContentCut, contentDescription = "Cut")
+            }
+            IconButton(onClick = onRename) {
+                Icon(Icons.Filled.Edit, contentDescription = "Rename")
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Delete")
@@ -665,6 +682,151 @@ private fun FileGridItem(
 }
 
 // ------------------------------------------------------------------- dialogs
+
+@Composable
+private fun BatchRenameDialog(
+    entries: List<FsEntry>,
+    onDismiss: () -> Unit,
+    onApply: (RenameSpec) -> Unit
+) {
+    var mode by remember { mutableStateOf(RenameSpec.Mode.PREFIX) }
+    var text by remember { mutableStateOf("") }
+    var replacement by remember { mutableStateOf("") }
+    var useRegex by remember { mutableStateOf(false) }
+    var startNumber by remember { mutableStateOf("1") }
+    var padWidth by remember { mutableStateOf("2") }
+
+    val spec = RenameSpec(
+        mode = mode,
+        text = text,
+        replacement = replacement,
+        useRegex = useRegex,
+        startNumber = startNumber.toIntOrNull()?.coerceIn(0, 999999) ?: 1,
+        padWidth = padWidth.toIntOrNull()?.coerceIn(1, 10) ?: 2
+    )
+    val originals = entries.map { it.name }
+    val planResult = remember(spec, entries) { runCatching { BatchRenamer.plan(originals, spec) } }
+    val plan = planResult.getOrNull()
+    val errors = when {
+        plan == null -> listOf(planResult.exceptionOrNull()?.message ?: "Invalid pattern")
+        else -> BatchRenamer.validate(originals, plan)
+    }
+    val blocked = (mode == RenameSpec.Mode.REPLACE && text.isBlank()) || errors.isNotEmpty()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Rename ${entries.size} item(s)") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                RenameSpec.Mode.entries.forEach { m ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = mode == m, onClick = { mode = m })
+                        Text(
+                            when (m) {
+                                RenameSpec.Mode.PREFIX -> "Add prefix"
+                                RenameSpec.Mode.SUFFIX -> "Add suffix"
+                                RenameSpec.Mode.REPLACE -> "Find and replace"
+                                RenameSpec.Mode.NUMBER -> "Numbering"
+                            },
+                            Modifier.weight(1f)
+                        )
+                    }
+                }
+                when (mode) {
+                    RenameSpec.Mode.PREFIX -> OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        label = { Text("Prefix") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    RenameSpec.Mode.SUFFIX -> OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        label = { Text("Suffix") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    RenameSpec.Mode.REPLACE -> {
+                        OutlinedTextField(
+                            value = text,
+                            onValueChange = { text = it },
+                            label = { Text("Find") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = replacement,
+                            onValueChange = { replacement = it },
+                            label = { Text("Replace with") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = useRegex, onCheckedChange = { useRegex = it })
+                            Text("Regular expression")
+                        }
+                    }
+                    RenameSpec.Mode.NUMBER -> {
+                        OutlinedTextField(
+                            value = text,
+                            onValueChange = { text = it },
+                            label = { Text("Separator") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = startNumber,
+                                onValueChange = { startNumber = it },
+                                label = { Text("Start") },
+                                singleLine = true,
+                                modifier = Modifier.width(90.dp)
+                            )
+                            OutlinedTextField(
+                                value = padWidth,
+                                onValueChange = { padWidth = it },
+                                label = { Text("Digits") },
+                                singleLine = true,
+                                modifier = Modifier.width(90.dp)
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Text("Preview", style = MaterialTheme.typography.labelMedium)
+                if (plan != null) {
+                    entries.zip(plan).take(8).forEach { (old, new) ->
+                        Text(
+                            "$old  →  $new",
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1
+                        )
+                    }
+                    if (entries.size > 8) {
+                        Text(
+                            "…and ${entries.size - 8} more",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                errors.take(3).forEach { msg ->
+                    Text(msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !blocked, onClick = { onApply(spec) }) { Text("Rename") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
 
 @Composable
 private fun TextInputDialog(
