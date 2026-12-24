@@ -1,9 +1,10 @@
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+
 package com.mrdineshpathro.fileforge.feature.viewer
 
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
-import androidx.media3.common.util.UnstableApi
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.activity.compose.BackHandler
@@ -283,7 +284,7 @@ private fun TextEditor(path: String, onBack: () -> Unit) {
 
 private val VIDEO_EXTS = setOf("mp4", "mkv", "webm", "avi", "mov", "m4v", "3gp", "flv", "ts")
 
-@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MediaViewer(path: String, onBack: () -> Unit) {
     val context = LocalContext.current
