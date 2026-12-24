@@ -3,7 +3,7 @@ package com.mrdineshpathro.fileforge.feature.viewer
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
-import androidx.annotation.experimental.UnstableApi
+import androidx.media3.common.util.UnstableApi
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.activity.compose.BackHandler
