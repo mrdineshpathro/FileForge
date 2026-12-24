@@ -45,22 +45,22 @@ object FileScanner {
     }
 
     fun sort(entries: List<FsEntry>, config: SortConfig): List<FsEntry> {
-        val dirFactor = if (config.foldersFirst) 0 else 1
+        val dirGroup = if (config.foldersFirst) 0 else 1
         val cmp = Comparator<FsEntry> { a, b ->
-            val aGroup = if (a.isDirectory) dirFactor else dirFactor + 1
-            val bGroup = if (b.isDirectory) dirFactor else dirFactor + 1
+            val aGroup = if (a.isDirectory) dirGroup else 1 - dirGroup
+            val bGroup = if (b.isDirectory) dirGroup else 1 - dirGroup
             val group = aGroup.compareTo(bGroup)
             if (group != 0) return@Comparator group
-            when (config.key) {
+            val key = when (config.key) {
                 SortKey.NAME -> a.name.compareTo(b.name, ignoreCase = true)
                 SortKey.SIZE -> a.sizeBytes.compareTo(b.sizeBytes)
                 SortKey.EXTENSION -> a.extension.compareTo(b.extension, ignoreCase = true)
                     .takeIf { it != 0 } ?: a.name.compareTo(b.name, ignoreCase = true)
                 SortKey.MODIFIED -> a.lastModified.compareTo(b.lastModified)
             }
+            if (config.descending) -key else key
         }
-        val sorted = entries.sortedWith(cmp)
-        return if (config.descending) sorted.reversed() else sorted
+        return entries.sortedWith(cmp)
     }
 
     /** Recursive total size of a folder (files only), with cancellation. */
