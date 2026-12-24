@@ -442,7 +442,7 @@ class ExplorerViewModel @Inject constructor(
         val sources = clipboardPaths.map { File(it) }.filter { it.exists() }
         if (sources.isEmpty()) {
             cancelClipboard()
-            _events.send(ExplorerEvent.ShowMessage("Nothing to paste"))
+            _events.trySend(ExplorerEvent.ShowMessage("Nothing to paste"))
             return
         }
         val policy = preferences.prefs.value.conflictPolicy
