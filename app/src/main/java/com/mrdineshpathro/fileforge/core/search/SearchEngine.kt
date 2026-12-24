@@ -26,7 +26,7 @@ data class SearchFilters(
     fun compiledRegex(): Regex? {
         if (!useRegex || query.isBlank()) return null
         return try {
-            Regex(query, if (caseSensitive) emptySet() else RegexOption.IGNORE_CASE)
+            Regex(query, if (caseSensitive) emptySet<RegexOption>() else setOf(RegexOption.IGNORE_CASE))
         } catch (e: Exception) {
             null
         }
