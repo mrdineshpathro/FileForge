@@ -46,7 +46,7 @@ class TrashAndPolicyTest {
 
     @Test
     fun deletingMissingFileIsNoOp() {
-        File(File(tmp.root, "does-not-exist")).let { FileTree.delete(it) }
+        FileTree.delete(File(tmp.root, "does-not-exist"))
         // No exception = pass
         assertTrue(true)
     }
