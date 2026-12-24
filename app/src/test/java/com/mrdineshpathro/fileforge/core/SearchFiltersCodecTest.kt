@@ -2,6 +2,7 @@ package com.mrdineshpathro.fileforge.core
 
 import com.mrdineshpathro.fileforge.core.filesystem.FileCategory
 import com.mrdineshpathro.fileforge.core.search.SearchFilters
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
