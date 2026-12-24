@@ -62,9 +62,9 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon lintGithubDebug 2>&1 | tee /tmp/gradle-lint.log || {
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-lint.log > /tmp/plain-lint.log
-            grep -A15 "What went wrong" /tmp/plain-lint.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |error:|Lint found" /tmp/plain-lint.log | head -30 | sed 's/^/::error::/'
-            tail -n 80 /tmp/plain-lint.log | fold -w 1400 | head -20 | sed 's/^/::error::LOG: /'
+            grep -E "Error: |error: |\.kt:[0-9]+|\.xml:[0-9]+" /tmp/plain-lint.log | head -8 | sed 's/^/::error::/'
+            grep -A6 "What went wrong" /tmp/plain-lint.log | head -4 | sed 's/^/::error::/'
+            tail -n 80 /tmp/plain-lint.log | fold -w 1400 | head -2 | sed 's/^/::error::LOG: /'
             exit 1
           }
 
@@ -74,9 +74,9 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon assembleGithubDebug 2>&1 | tee /tmp/gradle-build.log || {
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-build.log > /tmp/plain-build.log
-            grep -A15 "What went wrong" /tmp/plain-build.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |\.kt:[0-9]+|error:|exception:" /tmp/plain-build.log | head -30 | sed 's/^/::error::/'
-            tail -n 80 /tmp/plain-build.log | fold -w 1400 | head -20 | sed 's/^/::error::LOG: /'
+            grep -E "^e: |\.kt:[0-9]+|error:|exception:|Error: " /tmp/plain-build.log | head -8 | sed 's/^/::error::/'
+            grep -A6 "What went wrong" /tmp/plain-build.log | head -4 | sed 's/^/::error::/'
+            tail -n 80 /tmp/plain-build.log | fold -w 1400 | head -2 | sed 's/^/::error::LOG: /'
             exit 1
           }
 
@@ -86,11 +86,19 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon assemblePlayDebug 2>&1 | tee /tmp/gradle-play.log || {
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-play.log > /tmp/plain-play.log
-            grep -A15 "What went wrong" /tmp/plain-play.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |\.kt:[0-9]+|error:|exception:" /tmp/plain-play.log | head -30 | sed 's/^/::error::/'
-            tail -n 80 /tmp/plain-play.log | fold -w 1400 | head -20 | sed 's/^/::error::LOG: /'
+            grep -E "^e: |\.kt:[0-9]+|error:|exception:|Error: " /tmp/plain-play.log | head -8 | sed 's/^/::error::/'
+            grep -A6 "What went wrong" /tmp/plain-play.log | head -4 | sed 's/^/::error::/'
+            tail -n 80 /tmp/plain-play.log | fold -w 1400 | head -2 | sed 's/^/::error::LOG: /'
             exit 1
           }
+
+      - name: Upload lint report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-githubDebug.*
+          if-no-files-found: ignore
 
       - name: Upload test reports
         if: always()
