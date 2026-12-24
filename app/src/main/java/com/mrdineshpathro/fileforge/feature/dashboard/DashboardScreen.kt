@@ -395,7 +395,7 @@ private fun VolumeCard(volume: VolumeInfo, scanning: Boolean, scanProgress: Stri
                 CircularProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier.size(64.dp),
-                    stroke = 6.dp,
+                    strokeWidth = 6.dp,
                     trackColor = MaterialTheme.colorScheme.outline,
                     color = if (fraction > 0.9f) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.primary

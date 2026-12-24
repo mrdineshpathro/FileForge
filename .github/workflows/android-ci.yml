@@ -38,16 +38,39 @@ jobs:
         run: chmod +x gradlew scripts/*.sh
 
       - name: Run unit tests (github flavor)
-        run: ./gradlew --no-daemon testGithubDebugUnitTest
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle-test.log || {
+            echo "::group::Compiler errors"
+            grep -E "^e: |error: |What went wrong|Execution failed for task" /tmp/gradle-test.log | head -60
+            echo "::endgroup::"
+            grep -E "^e: |error: " /tmp/gradle-test.log | head -40 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Android lint (github flavor)
-        run: ./gradlew --no-daemon lintGithubDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon lintGithubDebug 2>&1 | tee /tmp/gradle-lint.log || {
+            grep -E "^e: |error: |What went wrong|Execution failed for task|Lint found" /tmp/gradle-lint.log | head -60 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Build debug APK (github flavor)
-        run: ./gradlew --no-daemon assembleGithubDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleGithubDebug 2>&1 | tee /tmp/gradle-build.log || {
+            grep -E "^e: |error: |What went wrong|Execution failed for task" /tmp/gradle-build.log | head -60 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Build debug APK (play flavor)
-        run: ./gradlew --no-daemon assemblePlayDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assemblePlayDebug 2>&1 | tee /tmp/gradle-build-play.log || {
+            grep -E "^e: |error: |What went wrong|Execution failed for task" /tmp/gradle-build-play.log | head -60 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Upload test reports
         if: always()
