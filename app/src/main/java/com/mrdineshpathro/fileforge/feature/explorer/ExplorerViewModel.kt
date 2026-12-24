@@ -40,6 +40,7 @@ enum class ClipboardMode { COPY, CUT }
 sealed interface ExplorerEvent {
     data class ShowMessage(val text: String) : ExplorerEvent
     data class OpenFile(val path: String) : ExplorerEvent
+    data class OpenViewer(val path: String) : ExplorerEvent
     data class ShareFiles(val paths: List<String>) : ExplorerEvent
     data object SelectionCleared : ExplorerEvent
 }
@@ -375,7 +376,12 @@ class ExplorerViewModel @Inject constructor(
                     accessedAt = System.currentTimeMillis()
                 )
             )
-            _events.send(ExplorerEvent.OpenFile(entry.path))
+            val kind = com.mrdineshpathro.fileforge.core.filesystem.ViewerKinds.of(entry.name)
+            if (kind != null) {
+                _events.send(ExplorerEvent.OpenViewer(entry.path))
+            } else {
+                _events.send(ExplorerEvent.OpenFile(entry.path))
+            }
         }
     }
 

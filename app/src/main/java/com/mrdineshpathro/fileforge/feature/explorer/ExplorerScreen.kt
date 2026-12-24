@@ -142,6 +142,8 @@ fun ExplorerScreen(
             when (event) {
                 is ExplorerEvent.ShowMessage -> snackbar.showSnackbar(event.text)
                 is ExplorerEvent.SelectionCleared -> Unit
+                is ExplorerEvent.OpenViewer ->
+                    navController.navigate(com.mrdineshpathro.fileforge.ui.navigation.Routes.viewerAt(event.path))
                 is ExplorerEvent.OpenFile -> openFileWithExternalApp(context, event.path) {
                     scope.launch { snackbar.showSnackbar("No app can open this file type") }
                 }

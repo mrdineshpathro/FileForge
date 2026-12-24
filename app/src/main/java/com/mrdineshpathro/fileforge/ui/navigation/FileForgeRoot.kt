@@ -17,6 +17,7 @@ import com.mrdineshpathro.fileforge.feature.search.SearchScreen
 import com.mrdineshpathro.fileforge.feature.settings.SettingsScreen
 import com.mrdineshpathro.fileforge.feature.trash.TrashScreen
 import com.mrdineshpathro.fileforge.feature.update.UpdateScreen
+import com.mrdineshpathro.fileforge.feature.viewer.ViewerScreen
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -28,9 +29,12 @@ object Routes {
     const val UPDATE = "update"
     const val ABOUT = "about"
     const val EXPLORER = "explorer?path={path}&select={select}"
+    const val VIEWER = "viewer?path={path}"
 
     fun explorerAt(path: String, selectName: String?): String =
         "explorer?path=${Uri.encode(path)}&select=${Uri.encode(selectName ?: "")}"
+
+    fun viewerAt(path: String): String = "viewer?path=${Uri.encode(path)}"
 }
 
 @Composable
@@ -65,6 +69,15 @@ fun FileForgeRoot(
             ExplorerScreen(
                 initialPath = path,
                 selectName = select,
+                navController = navController
+            )
+        }
+        composable(
+            route = Routes.VIEWER,
+            arguments = listOf(navArgument("path") { type = NavType.StringType; defaultValue = "" })
+        ) { entry ->
+            ViewerScreen(
+                path = entry.arguments?.getString("path").orEmpty(),
                 navController = navController
             )
         }
