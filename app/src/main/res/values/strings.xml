@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FileForge</string>
+    <string name="app_subtitle">Advanced File Manager</string>
+    <string name="channel_updates_name">Software updates</string>
+    <string name="channel_updates_desc">Notifications about new FileForge releases</string>
+    <string name="channel_operations_name">File operations</string>
+    <string name="channel_operations_desc">Progress of long-running file operations</string>
+</resources>

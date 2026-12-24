@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play distribution variant.
+  External storage access and package-install permissions are intentionally
+  absent here; the Play build relies on the Storage Access Framework and
+  Play-delivered updates (see PERMISSIONS.md).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

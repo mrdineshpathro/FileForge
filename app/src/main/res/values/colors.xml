@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ff_window_background">#0B0F14</color>
+    <color name="ff_splash_background">#0B0F14</color>
+    <color name="ic_launcher_background">#0B0F14</color>
+    <color name="ic_launcher_folder">#00E5A0</color>
+    <color name="ic_launcher_bolt">#0B0F14</color>
+    <color name="ic_launcher_spark">#00B4FF</color>
+</resources>

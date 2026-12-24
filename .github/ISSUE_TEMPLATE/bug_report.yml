@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a problem with FileForge
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Search existing issues first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug, including steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FileForge version
+      placeholder: "1.0.0 (versionCode 1)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android version
+      placeholder: "Pixel 7, Android 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build variant
+      options:
+        - GitHub (sideloaded APK)
+        - Google Play
+        - Debug build
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste logcat output if available (never include personal file contents).
+      render: shell

@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+# Signing secrets are never exposed to fork/PR workflows: this workflow only
+# runs on tag pushes made by authorized collaborators.
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, sign & publish release
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      UPDATE_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_PRIVATE_KEY }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Require signing secrets
+        run: |
+          fail=0
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD UPDATE_SIGNING_PRIVATE_KEY; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Missing required secret: $v"
+              fail=1
+            fi
+          done
+          exit $fail
+
+      - name: Validate tag against versionName
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION_NAME=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          EXPECTED="v${VERSION_NAME}"
+          if [ "$TAG" != "$EXPECTED" ]; then
+            echo "::error::Tag $TAG does not match versionName $VERSION_NAME (expected $EXPECTED)"
+            exit 1
+          fi
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$(grep -m1 'versionCode' app/build.gradle.kts | sed 's/.*"\?([0-9]*)".*/\1/' | grep -o '[0-9]*')" >> "$GITHUB_ENV"
+
+      - name: Decode release keystore
+        run: |
+          umask 077
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@d156388eb19639ec20ade50009f3d199ce1e2808 # v4.1.0
+
+      - name: Run release pipeline (test, lint, build, verify, checksums, update manifest)
+        run: |
+          chmod +x gradlew scripts/*.sh
+          ./scripts/release.sh "$GITHUB_REF_NAME"
+
+      - name: Create GitHub Release and upload assets
+        run: |
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          {
+            echo "FileForge ${VERSION_NAME} (${GITHUB_REF_NAME})"
+            echo
+            echo "### Downloads"
+            echo "- \`FileForge.apk\` — stable URL, byte-identical to the signed universal APK"
+            echo "- \`FileForge-${GITHUB_REF_NAME}-universal.apk\` — signed universal APK"
+            echo "- \`update.json\` + \`update.json.sig\` — signed update manifest for the in-app updater"
+            echo "- \`SHA256SUMS.txt\` — checksums for all artifacts"
+            echo
+            echo "Installation: enable \"install unknown apps\" for your browser/file manager, then open the APK."
+          } > "$NOTES_FILE"
+          if [ -f dist/RELEASE_NOTES.md ]; then
+            { echo; cat dist/RELEASE_NOTES.md; } >> "$NOTES_FILE"
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            dist/FileForge.apk \
+            "dist/FileForge-${GITHUB_REF_NAME}-universal.apk" \
+            dist/SHA256SUMS.txt \
+            dist/update.json \
+            dist/update.json.sig \
+            --title "FileForge ${VERSION_NAME}" \
+            --notes-file "$NOTES_FILE"
+
+      - name: Verify published assets
+        run: |
+          gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | sort > /tmp/assets.txt
+          for f in FileForge.apk "FileForge-${GITHUB_REF_NAME}-universal.apk" SHA256SUMS.txt update.json update.json.sig; do
+            grep -qx "$f" /tmp/assets.txt || { echo "::error::Missing published asset: $f"; exit 1; }
+          done
+          # Byte-identity check: FileForge.apk must equal the versioned APK
+          gh release download "$GITHUB_REF_NAME" --pattern FileForge.apk --dir /tmp/verify --clobber
+          cmp dist/FileForge.apk /tmp/verify/FileForge.apk
+          # Permanent latest-download URL must resolve
+          code=$(curl -sIL -o /dev/null -w '%{http_code}' \
+            "https://github.com/mrdineshpathro/FileForge/releases/latest/download/FileForge.apk")
+          echo "Latest APK URL status: $code"
+          [ "$code" = "200" ] || { echo "::error::Latest download URL not reachable"; exit 1; }
