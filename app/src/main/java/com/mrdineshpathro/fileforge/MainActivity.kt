@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
                 // The splash screen is still covering this frame.
                 Box(Modifier.fillMaxSize())
             } else {
-                val prefs = preferences.prefs.value
+                val prefs by preferences.prefs.collectAsState()
                 FileForgeTheme(
                     mode = prefs.themeMode,
                     accent = prefs.accentColor
