@@ -127,7 +127,7 @@ class DashboardViewModel @Inject constructor(
 
     fun refresh() {
         refreshVolumes()
-        loadCachedScan()
+        viewModelScope.launch { loadCachedScan() }
         scanStorage()
     }
 

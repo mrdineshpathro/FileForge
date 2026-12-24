@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Paste
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
@@ -204,7 +204,7 @@ fun ExplorerScreen(
                             )
                             TextButton(onClick = viewModel::cancelClipboard) { Text("Cancel") }
                             Button(onClick = viewModel::paste) {
-                                Icon(Icons.Filled.Paste, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Filled.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Paste")
                             }
