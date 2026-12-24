@@ -44,11 +44,19 @@ jobs:
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.log > /tmp/gradle-plain.log
             echo "::group::Failure context"
             grep -n -A15 "What went wrong" /tmp/gradle-plain.log | head -40
-            grep -nE "\.kt:[0-9]+|error:|exception:|Exception|Caused by" /tmp/gradle-plain.log | head -60
+            grep -nE "^e: |^w: |\.kt:[0-9]+|error:|exception:|Exception|Caused by|Could not load" /tmp/gradle-plain.log | head -80
             echo "::endgroup::"
             grep -A15 "What went wrong" /tmp/gradle-plain.log | head -35 | sed 's/^/::error::/'
-            grep -E "\.kt:[0-9]+|error:|exception:|Internal compiler|Caused by" /tmp/gradle-plain.log | head -40 | sed 's/^/::error::/'
-            echo "::error::Failure tail: $(tail -n 60 /tmp/gradle-plain.log | tr '\n' '|' | cut -c1-3500)"
+            grep -E "^e: |\.kt:[0-9]+|error:|exception:|Internal compiler|Could not load" /tmp/gradle-plain.log | head -40 | sed 's/^/::error::/'
+            python3 - <<'EOS'
+            from pathlib import Path
+            log = Path("/tmp/gradle-plain.log").read_text(errors="replace").splitlines()
+            Path("/tmp/summary.md").write_text("## Gradle failure log\n\n```\n" + "\n".join(log[-160:]) + "\n```\n")
+            chunk = "\n".join(log[-120:])
+            for i in range(0, len(chunk), 1500):
+                print(f"::error::LOGCHUNK {i//1500}: {chunk[i:i+1500]}")
+            EOS
+            cat /tmp/summary.md >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
 
