@@ -44,15 +44,12 @@ jobs:
           ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle.log || {
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle.log > /tmp/plain.log
             {
-              echo "::group::What went wrong"
-              grep -A15 "What went wrong" /tmp/plain.log | head -40
-              echo "::endgroup::"
-              grep -A15 "What went wrong" /tmp/plain.log | head -35 | sed 's/^/::error::/'
-              grep -E "^e: |\.kt:[0-9]+|error:|exception:|Could not load|Caused by" /tmp/plain.log | head -40 | sed 's/^/::error::/'
-              tail -n 120 /tmp/plain.log | fold -w 1400 | head -30 | sed 's/^/::error::LOG: /'
+              tail -n 250 /tmp/plain.log | fold -w 1200 | head -8 | sed 's/^/::error::LOG: /'
+              grep -E "^e: |\.kt:[0-9]+|Could not load|error:|exception:" /tmp/plain.log | head -8 | sed 's/^/::error::/'
+              grep -A8 "What went wrong" /tmp/plain.log | head -10 | sed 's/^/::error::/'
               echo "## Gradle failure log" >> "$GITHUB_STEP_SUMMARY"
               echo '```' >> "$GITHUB_STEP_SUMMARY"
-              tail -n 200 /tmp/plain.log >> "$GITHUB_STEP_SUMMARY"
+              tail -n 300 /tmp/plain.log >> "$GITHUB_STEP_SUMMARY"
               echo '```' >> "$GITHUB_STEP_SUMMARY"
             }
             exit 1
