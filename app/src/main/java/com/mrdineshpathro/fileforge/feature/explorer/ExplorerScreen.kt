@@ -304,7 +304,7 @@ fun ExplorerScreen(
                 )
 
                 state.viewMode == com.mrdineshpathro.fileforge.core.common.ViewMode.GRID -> LazyVerticalGrid(
-                    columns = GridCells.Adaptive(state.gridCellSize()),
+                    columns = GridCells.Adaptive(state.gridCellSize().dp),
                     contentPadding = PaddingValues(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

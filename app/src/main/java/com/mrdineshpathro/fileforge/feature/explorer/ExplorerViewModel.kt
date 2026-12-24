@@ -45,7 +45,6 @@ sealed interface ExplorerEvent {
 sealed interface ExplorerDialog {
     data object NewFolder : ExplorerDialog()
     data object NewFile : ExplorerDialog()
-    data class Rename(val entry: FsEntry) : ExplorerDialog()
     data class DeleteConfirm(val entries: List<FsEntry>) : ExplorerDialog()
     data class Properties(val entry: FsEntry) : ExplorerDialog
     data object Sort : ExplorerDialog()
