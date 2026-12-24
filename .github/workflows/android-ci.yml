@@ -40,23 +40,20 @@ jobs:
       - name: Run unit tests (github flavor)
         run: |
           set -o pipefail
-          ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle-test.log || {
-            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.log > /tmp/gradle-plain.log
-            echo "::group::Failure context"
-            grep -n -A15 "What went wrong" /tmp/gradle-plain.log | head -40
-            grep -nE "^e: |^w: |\.kt:[0-9]+|error:|exception:|Exception|Caused by|Could not load" /tmp/gradle-plain.log | head -80
-            echo "::endgroup::"
-            grep -A15 "What went wrong" /tmp/gradle-plain.log | head -35 | sed 's/^/::error::/'
-            grep -E "^e: |\.kt:[0-9]+|error:|exception:|Internal compiler|Could not load" /tmp/gradle-plain.log | head -40 | sed 's/^/::error::/'
-            python3 - <<'EOS'
-            from pathlib import Path
-            log = Path("/tmp/gradle-plain.log").read_text(errors="replace").splitlines()
-            Path("/tmp/summary.md").write_text("## Gradle failure log\n\n```\n" + "\n".join(log[-160:]) + "\n```\n")
-            chunk = "\n".join(log[-120:])
-            for i in range(0, len(chunk), 1500):
-                print(f"::error::LOGCHUNK {i//1500}: {chunk[i:i+1500]}")
-            EOS
-            cat /tmp/summary.md >> "$GITHUB_STEP_SUMMARY"
+          ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle.log || {
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle.log > /tmp/plain.log
+            {
+              echo "::group::What went wrong"
+              grep -A15 "What went wrong" /tmp/plain.log | head -40
+              echo "::endgroup::"
+              grep -A15 "What went wrong" /tmp/plain.log | head -35 | sed 's/^/::error::/'
+              grep -E "^e: |\.kt:[0-9]+|error:|exception:|Could not load|Caused by" /tmp/plain.log | head -40 | sed 's/^/::error::/'
+              tail -n 120 /tmp/plain.log | fold -w 1400 | head -30 | sed 's/^/::error::LOG: /'
+              echo "## Gradle failure log" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              tail -n 200 /tmp/plain.log >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            }
             exit 1
           }
 
@@ -64,9 +61,10 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon lintGithubDebug 2>&1 | tee /tmp/gradle-lint.log || {
-            grep -A12 "What went wrong" /tmp/gradle-lint.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |error: |Lint found" /tmp/gradle-lint.log | head -30 | sed 's/^/::error::/'
-            echo "::error::Lint tail: $(tail -n 30 /tmp/gradle-lint.log | tr '\n' ' ' | cut -c1-3000)"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-lint.log > /tmp/plain-lint.log
+            grep -A15 "What went wrong" /tmp/plain-lint.log | head -30 | sed 's/^/::error::/'
+            grep -E "^e: |error:|Lint found" /tmp/plain-lint.log | head -30 | sed 's/^/::error::/'
+            tail -n 80 /tmp/plain-lint.log | fold -w 1400 | head -20 | sed 's/^/::error::LOG: /'
             exit 1
           }
 
@@ -74,19 +72,21 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon assembleGithubDebug 2>&1 | tee /tmp/gradle-build.log || {
-            grep -A12 "What went wrong" /tmp/gradle-build.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |error: " /tmp/gradle-build.log | head -30 | sed 's/^/::error::/'
-            echo "::error::Build tail: $(tail -n 30 /tmp/gradle-build.log | tr '\n' ' ' | cut -c1-3000)"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-build.log > /tmp/plain-build.log
+            grep -A15 "What went wrong" /tmp/plain-build.log | head -30 | sed 's/^/::error::/'
+            grep -E "^e: |\.kt:[0-9]+|error:|exception:" /tmp/plain-build.log | head -30 | sed 's/^/::error::/'
+            tail -n 80 /tmp/plain-build.log | fold -w 1400 | head -20 | sed 's/^/::error::LOG: /'
             exit 1
           }
 
       - name: Build debug APK (play flavor)
         run: |
           set -o pipefail
-          ./gradlew --no-daemon assemblePlayDebug 2>&1 | tee /tmp/gradle-build-play.log || {
-            grep -A12 "What went wrong" /tmp/gradle-build-play.log | head -30 | sed 's/^/::error::/'
-            grep -E "^e: |error: " /tmp/gradle-build-play.log | head -30 | sed 's/^/::error::/'
-            echo "::error::Play build tail: $(tail -n 30 /tmp/gradle-build-play.log | tr '\n' ' ' | cut -c1-3000)"
+          ./gradlew --no-daemon assemblePlayDebug 2>&1 | tee /tmp/gradle-play.log || {
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-play.log > /tmp/plain-play.log
+            grep -A15 "What went wrong" /tmp/plain-play.log | head -30 | sed 's/^/::error::/'
+            grep -E "^e: |\.kt:[0-9]+|error:|exception:" /tmp/plain-play.log | head -30 | sed 's/^/::error::/'
+            tail -n 80 /tmp/plain-play.log | fold -w 1400 | head -20 | sed 's/^/::error::LOG: /'
             exit 1
           }
 
