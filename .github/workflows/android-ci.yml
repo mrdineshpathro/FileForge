@@ -38,6 +38,7 @@ jobs:
         run: chmod +x gradlew scripts/*.sh
 
       - name: Run unit tests (github flavor)
+        timeout-minutes: 40
         run: |
           set -o pipefail
           ./gradlew --no-daemon testGithubDebugUnitTest 2>&1 | tee /tmp/gradle.log || \
@@ -56,6 +57,7 @@ jobs:
           }
 
       - name: Android lint (github flavor)
+        timeout-minutes: 40
         run: |
           set -o pipefail
           ./gradlew --no-daemon lintGithubDebug 2>&1 | tee /tmp/gradle-lint.log || {
@@ -67,6 +69,7 @@ jobs:
           }
 
       - name: Build debug APK (github flavor)
+        timeout-minutes: 40
         run: |
           set -o pipefail
           ./gradlew --no-daemon assembleGithubDebug 2>&1 | tee /tmp/gradle-build.log || {
@@ -78,6 +81,7 @@ jobs:
           }
 
       - name: Build debug APK (play flavor)
+        timeout-minutes: 40
         run: |
           set -o pipefail
           ./gradlew --no-daemon assemblePlayDebug 2>&1 | tee /tmp/gradle-play.log || {
