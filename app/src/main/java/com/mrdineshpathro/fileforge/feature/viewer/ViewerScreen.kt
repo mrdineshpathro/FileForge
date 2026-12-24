@@ -46,7 +46,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -429,10 +428,11 @@ private fun PdfViewer(path: String, onBack: () -> Unit) {
         onDispose { renderer?.close() }
     }
 
-    val pageBitmap by produceState<Bitmap?>(null, currentPage, renderer) {
-        value = null
-        val r = renderer ?: return@produceState
-        value = withContext(Dispatchers.IO) {
+    var pageBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(currentPage, renderer) {
+        pageBitmap = null
+        val r = renderer ?: return@LaunchedEffect
+        pageBitmap = withContext(Dispatchers.IO) {
             runCatching {
                 r.openPage(currentPage).use { page ->
                     val bmp = Bitmap.createBitmap(
