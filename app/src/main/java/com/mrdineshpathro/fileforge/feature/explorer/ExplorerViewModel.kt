@@ -43,18 +43,18 @@ sealed interface ExplorerEvent {
 }
 
 sealed interface ExplorerDialog {
-    data object NewFolder : ExplorerDialog()
-    data object NewFile : ExplorerDialog()
-    data class DeleteConfirm(val entries: List<FsEntry>) : ExplorerDialog()
+    data object NewFolder : ExplorerDialog
+    data object NewFile : ExplorerDialog
+    data class DeleteConfirm(val entries: List<FsEntry>) : ExplorerDialog
     data class Properties(val entry: FsEntry) : ExplorerDialog
-    data object Sort : ExplorerDialog()
-    data class Conflict(val request: ConflictRequest) : ExplorerDialog()
+    data object Sort : ExplorerDialog
+    data class Conflict(val request: ConflictRequest) : ExplorerDialog
     data class TextInput(
         val title: String,
         val initialValue: String,
         val isEdit: Boolean,
         val onSubmit: (String) -> Unit
-    ) : ExplorerDialog()
+    ) : ExplorerDialog
 }
 
 data class ExplorerUiState(
